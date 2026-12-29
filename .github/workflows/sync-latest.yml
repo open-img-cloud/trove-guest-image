@@ -32,7 +32,7 @@ jobs:
       - name: Configure aws-cli for Ceph S3
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]+$ ]] || { echo "::error::invalid version '$VERSION'"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]+(-r[0-9]+)?$ ]] || { echo "::error::invalid version '$VERSION'"; exit 1; }
           cfg="$RUNNER_TEMP/aws-config"
           printf '[default]\nregion = gva2\nrequest_checksum_calculation = when_required\nresponse_checksum_validation = when_required\ns3 =\n    addressing_style = path\n' > "$cfg"
           echo "AWS_CONFIG_FILE=$cfg" >> "$GITHUB_ENV"

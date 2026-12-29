@@ -45,7 +45,9 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # Bump both by pull request (git ls-remote <repo> refs/heads/stable/<series>),
 # then republish. A series missing here fails the build on purpose: a new
 # series detected by watch.yml needs a reviewed pin first.
-case "$VERSION" in
+# A -rN suffix is a rebuild of the same series ("2026.2-r1"), with the same pins.
+SERIES="${VERSION%-r*}"
+case "$SERIES" in
   2025.2)
     TROVE_REF=95f656d8078fcaa41723da83ed5704b9bbbab797   # stable/2025.2, 2026-08-15
     REQ_REF=a677fd2b8eacd60bafcff4bf69930854a7057903     # stable/2025.2, 2026-11-10
@@ -59,10 +61,10 @@ case "$VERSION" in
     REQ_REF=bbeadfcdd6cd8ac9abf888661d3fc65fa45c7480     # stable/2026.2, 2026-11-02
     ;;
   *)
-    if [[ ! "$VERSION" =~ ^[0-9]{4}\.[0-9]+$ ]]; then
-      echo "::error::version '$VERSION' is not an OpenStack series (YYYY.N)" >&2
+    if [[ ! "$SERIES" =~ ^[0-9]{4}\.[0-9]+$ ]]; then
+      echo "::error::version '$VERSION' is not <OpenStack series>[-rN] (YYYY.N)" >&2
     else
-      echo "::error::no pinned trove/requirements commits for series $VERSION; add them to build/dib-build.sh" >&2
+      echo "::error::no pinned trove/requirements commits for series $SERIES; add them to build/dib-build.sh" >&2
     fi
     exit 1
     ;;

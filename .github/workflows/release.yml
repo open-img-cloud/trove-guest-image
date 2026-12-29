@@ -42,8 +42,8 @@ jobs:
             echo "::error::no version provided and no VERSION file found"
             exit 1
           fi
-          if [[ ! "$v" =~ ^[0-9]{4}\.[0-9]+$ ]]; then
-            echo "::error::version '$v' is not OpenStack-series form (expected YYYY.N, e.g. 2026.2)"
+          if [[ ! "$v" =~ ^[0-9]{4}\.[0-9]+(-r[0-9]+)?$ ]]; then
+            echo "::error::version '$v' is not <OpenStack series>[-rN] (e.g. 2026.2)"
             exit 1
           fi
           echo "version=$v" >> "$GITHUB_OUTPUT"

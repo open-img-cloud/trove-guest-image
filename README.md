@@ -35,7 +35,7 @@ control plane component**: Trove boots it, tenants never do.
 | **User** | `ubuntu`, SSH key only (Nova key pair), passwordless `sudo`, root login disabled |
 | **Services** | `guest-agent` (runs as `ubuntu`, `--config-dir=/etc/trove/conf.d`), `docker`, `docker-hostnic.socket` |
 | **Format** | qcow2, x86_64, 5 GiB virtual size grown to the flavor disk by cloud-init, `trove-guest-image-<series>-amd64.qcow2` |
-| **Version** | OpenStack series, e.g. `2026.2` ([all versions](https://images.openimages.cloud/trove-guest-image/versions.json)) |
+| **Version** | OpenStack series, e.g. `2026.2`, with `-rN` for a rebuild with fresh packages (`2026.2-r1`) ([all versions](https://images.openimages.cloud/trove-guest-image/versions.json)) |
 
 | OpenStack series | Codename | Trove branch | Status here |
 |---|---|---|---|
@@ -164,9 +164,11 @@ queue. A full check needs a Trove control plane (devstack with the image registe
 ## How releases happen
 
 1. Every day at 07:23 UTC a watcher looks for a new Trove `stable/YYYY.N` branch and opens a
-   pull request that bumps [`VERSION`](VERSION). Before merging it, add the pinned `TROVE_REF`
+   pull request that bumps [`VERSION`](VERSION). Before merging a new series, add the pinned `TROVE_REF`
    and `REQ_REF` of that series to `build/dib-build.sh` (the build refuses a series without
-   pins).
+   pins). Once the published build is
+   over 30 days old, it proposes a rebuild of the same version with fresh packages, named `-rN`
+   (`2026.2-r1`).
 2. Merging it is all it takes: the release is tagged, built, signed and published, then
    `latest/` and the [catalog](https://openimages.cloud/images/) move to it.
 3. An older series can be rebuilt with `release.yml` (`workflow_dispatch`, `version` input):

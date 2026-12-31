@@ -85,7 +85,7 @@ jobs:
       # The boot-test job below checks what the service needs instead.
     secrets: inherit
 
-  # Boot the image as Trove boots it, and check its guest agent (test/). Also runs on a
+  # Boot the image as Trove boots it, and have its agent create a database (test/). Also runs on a
   # dry run (publish: false). A job of its own: "Re-run failed jobs" tests the same file again
   # and does not rebuild or republish anything.
   boot-test:
@@ -106,7 +106,8 @@ jobs:
           image: image/trove-guest-image-${{ needs.resolve-version.outputs.version }}-amd64.qcow2
           login_user: ubuntu
           prepare_script: test/prepare.sh
-          data_disk_gb: '2'
+          data_disk_gb: '4'
+          forward_ports: '3306'
           check_script: test/check.sh
 
   # latest/ only follows the newest series, and only an image that passed its boot test.

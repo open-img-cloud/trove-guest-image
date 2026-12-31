@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Files Trove injects into a database instance (trove/instance/models.py, get_injected_files).
-# The message queue address is the runner, where nothing listens: the agent must start, prepare
-# its volume and then keep trying to connect.
+# The message queue is the RabbitMQ that check.sh starts on the runner.
 set -euo pipefail
 
 conf="$FILES_DIR/etc/trove/conf.d"

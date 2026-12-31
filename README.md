@@ -151,8 +151,11 @@ does not apply. Each release is:
 - booted in QEMU/KVM as Trove boots it ([`test/`](test)): `guest_info.conf` and
   `trove-guestagent.conf` injected through a config drive, key pair, empty data volume. It
   checks key-only SSH, `sudo`, locked passwords, Docker running a container, and a guest agent
-  that formats and mounts the volume, then keeps trying to reach the message queue without
-  restarting.
+  that formats and mounts the volume, then connects to the message queue;
+- used to create a MySQL 8.4 instance by a stand-in for the Trove service
+  ([`test/service.py`](test/service.py)), which starts and ends with the test. It sends the calls
+  of the task manager through a real RabbitMQ and receives the status like the conductor. A client
+  outside the instance then writes to the database and reads it back.
 
 Known upstream behaviour on 2026.x non-dev images: `trove-image-loader.service` fails at boot
 (it reads `/etc/trove/controller.conf`, which only exists in devstack); it is harmless, the
@@ -161,7 +164,7 @@ guest agent pulls its images itself.
 If the boot test fails, the version stays published under its own number but `latest/` does not
 move. The same test runs on dry runs (`release.yml` with `publish: false`).
 
-Not covered: creating a datastore, which needs a Trove control plane and a registry, and IPv6.
+Not covered: a complete Trove control plane, the other datastores, backups, replication and IPv6.
 
 ## How releases happen
 

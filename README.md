@@ -140,26 +140,28 @@ cannot be dropped, so it exceeds the 1 GB target of the image standards on purpo
 
 ## How it is validated
 
-This image is **not boot-tested** by openimages.cloud yet: outside Trove the guest agent
-restarts in a loop (no injected configuration), and the network stack (ifupdown and
-isc-dhcp-client come with the upstream `guest-agent` element) has not been checked against
-the strict IPv6 contract. Each release is:
+The guest agent needs the configuration Trove injects, so the shared OpenStack runtime contract
+does not apply. Each release is:
 
 - built from the pinned inputs, with guards against element drift and an unexpected Docker
   version;
 - checksummed and signed with Sigstore cosign (keyless);
 - validated after publication from the CDN: `MANIFEST.json` and its required keys, sidecar
-  files, cache headers, size limit, and `cosign verify-blob` on the downloaded file.
+  files, cache headers, size limit, and `cosign verify-blob` on the downloaded file;
+- booted in QEMU/KVM as Trove boots it ([`test/`](test)): `guest_info.conf` and
+  `trove-guestagent.conf` injected through a config drive, key pair, empty data volume. It
+  checks key-only SSH, `sudo`, locked passwords, Docker running a container, and a guest agent
+  that formats and mounts the volume, then keeps trying to reach the message queue without
+  restarting.
 
 Known upstream behaviour on 2026.x non-dev images: `trove-image-loader.service` fails at boot
 (it reads `/etc/trove/controller.conf`, which only exists in devstack); it is harmless, the
 guest agent pulls its images itself.
 
-Planned check, closer to what Trove does: boot it with a key pair and config drive files
-mimicking Trove's injection, SSH in as `ubuntu`, then assert `sudo -n true`, a locked password
-(`passwd -S ubuntu`), password authentication refused, `docker info` working with the pinned
-version, `guest-agent.service` started and logging its connection attempt to the message
-queue. A full check needs a Trove control plane (devstack with the image registered).
+If the boot test fails, the version stays published under its own number but `latest/` does not
+move. The same test runs on dry runs (`release.yml` with `publish: false`).
+
+Not covered: creating a datastore, which needs a Trove control plane and a registry, and IPv6.
 
 ## How releases happen
 
